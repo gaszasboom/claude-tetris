@@ -393,8 +393,8 @@ function loop(ts) {
       lockPiece();
     }
   }
-  if (gameOver) return; // endGame() ya canceló el bucle
   draw();
+  if (gameOver) return; // endGame() ya canceló el bucle
   animId = requestAnimationFrame(loop);
 }
 
@@ -446,7 +446,7 @@ document.addEventListener('keydown', e => {
   updateHUD();
 });
 
-restartBtn.addEventListener('click', () => { init(); restartBtn.blur(); });
+restartBtn.addEventListener('click', () => { submitRecord(); init(); restartBtn.blur(); });
 
 recordForm.addEventListener('submit', e => { e.preventDefault(); submitRecord(); });
 

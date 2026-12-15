@@ -46,7 +46,8 @@ const pauseControls = document.getElementById('pause-controls');
 const startLevelSel = document.getElementById('start-level');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
-let startLevel = 1;
+let startLevel = 1;      // ajuste pendiente para la próxima partida
+let gameStartLevel = 1;  // nivel con el que empezó la partida en curso
 let ignoreRepeat = false;
 
 function intervalFor(lvl) {
@@ -117,7 +118,7 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.max(startLevel, Math.floor(lines / 10) + 1);
+    level = gameStartLevel + Math.floor(lines / 10);
     dropInterval = intervalFor(level);
     updateHUD();
   }
@@ -238,14 +239,14 @@ function endGame() {
   overlay.classList.remove('hidden');
 }
 
-function togglePause() {
+function togglePause(viaKey) {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
     overlay.classList.add('hidden');
     overlay.classList.remove('is-pause');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    ignoreRepeat = true; // ignorar auto-repetición de una tecla mantenida
+    ignoreRepeat = !!viaKey; // ignorar auto-repetición de una tecla mantenida
     dropAccum = 0;
     lastTime = performance.now();
     loop(lastTime);
@@ -282,11 +283,12 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = startLevel;
+  gameStartLevel = startLevel;
+  level = gameStartLevel;
   paused = false;
   gameOver = false;
   ignoreRepeat = false;
-  dropInterval = intervalFor(startLevel);
+  dropInterval = intervalFor(level);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
@@ -301,8 +303,9 @@ function init() {
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (e.repeat) return;
+    if (paused && e.target === startLevelSel && e.code === 'Escape') return;
     if (!gameOver) e.preventDefault();
-    togglePause();
+    togglePause(true);
     return;
   }
   if (paused || gameOver) return;
